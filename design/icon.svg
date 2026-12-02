@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- HeartFund app icon source (text form; CI renders PNG sizes from this).
+       Identity mirrors build/make-graphics.py in the Android tree:
+       plum ground #170A12, pink->violet->blue gradient disc, white Material
+       "favorite" heart. iOS applies its own corner mask; the SVG is a full
+       square with the gradient disc inset like the Android adaptive icon. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EC4899"/>
+      <stop offset="0.52" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="#170A12"/>
+  <circle cx="512" cy="512" r="470" fill="url(#g)"/>
+  <g transform="translate(212,212) scale(25)">
+    <path fill="#FFFFFF" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+  </g>
+</svg>

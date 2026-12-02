@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.heartfund",
+  "appName": "HeartFund",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
