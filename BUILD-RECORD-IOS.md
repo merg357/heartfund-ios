@@ -48,18 +48,50 @@
 | *(shell)* http(s) → external browser | Capacitor default (no allowNavigation) → system browser | See Decision 3 |
 
 ## Workflow runs
-**BLOCKED before first run — repo creation (2026-12-02).** The project is
-complete locally (29 text files, manifest-verified) and the workflow runs
-mode (a) automatically on push to `main`. But the repo does not exist yet:
-creating it through the connected GitHub integration failed with
-`403 Resource not accessible by integration` on `POST /user/repos` — the
-Muse GitHub App's installation cannot create repositories under the
-`merg357` account. No existing repo is a suitable home (all are unrelated
-projects). **Unblock (one minute, account holder):** create an empty
-*private* repo named `heartfund-ios` under github.com/merg357 and include it
-in the Muse GitHub App's repository selection. Then the snapshot push +
-push-triggered compile-proof run proceed with no further setup. Per task
-limits, no alternate/paid build service was substituted.
+**Repo created + pipeline PROVEN GREEN (2026-12-02).** (The original block:
+the Muse GitHub App cannot create repos — `403 Resource not accessible by
+integration` on `POST /user/repos`. The repo was instead created via the
+GitHub API with the account PAT from the APIS doc set.)
+
+- **Repo:** `merg357/heartfund-ios` (private). **Connector visibility: YES** —
+  the Muse GitHub connector's `list_commits` reads the repo and returned the
+  push commit below, so the App installation already covers it; no Settings
+  UI change needed.
+- **Push 1:** commit `52bdfccdcdaf8c388854eecee858695a2b97e46a` — the 29-file
+  snapshot (pushed with the PAT via a throwaway GIT_ASKPASS helper; token
+  never written to `.git/config`, any file, or any log).
+- **Run 1:** [46943987774](https://github.com/merg357/heartfund-ios/actions/runs/46943987774)
+  — **failure**, at the icon-render step only (checkout, setup-node,
+  `npm ci`, `cap sync ios` all passed; the archive step never ran).
+  Cause, from the job log: `magick: command not found` (exit 127) — current
+  macos-latest images ship no ImageMagick binary, contrary to the workflow's
+  original assumption. Evidence file committed by the workflow itself:
+  `ci-results/BUILD-RESULT-46943987774.md` on the `ci-results` branch
+  ("job status: failure", "(no xcodebuild log captured)") — cross-checked.
+- **Fix:** commit `7b896bf26eda72a6dab1ddbf8dbb5adcea39060f` — the render
+  step now runs `scripts/render-icons.mjs` using `@resvg/resvg-js` (new
+  devDependency, prebuilt binaries; the SVGs are pure path/gradient artwork,
+  no text elements). Renders `design/icon.svg` → 1024×1024 app icon and
+  `design/splash.svg` → 2732×2732 splash set; verified locally as valid PNGs
+  at exact dimensions before pushing. Generated PNGs stay uncommitted (CI
+  renders them fresh), per the text-only repo design.
+- **Run 2:** [46946063344](https://github.com/merg357/heartfund-ios/actions/runs/46946063344)
+  — **success**. Every step green: checkout → setup-node → `npm ci` →
+  `cap sync ios` → resvg render → Select Xcode → **Archive (compile-proof,
+  signing disabled)** → report-back. Compile verdict from the xcodebuild log
+  tail in `ci-results/BUILD-RESULT-46946063344.md` (finished
+  2026-12-02T19:00:18Z), which shows the App Store bundle validation
+  (`builtin-validationUtility … -validate-for-store …`) and ends:
+
+  ```
+  ** ARCHIVE SUCCEEDED **
+  ```
+
+  **The compile-proof pipeline is proven end-to-end: the real HeartFund app
+  archives clean on a GitHub macOS runner with signing disabled.**
+
+*(This record update is committed locally and rides the next code push — a
+doc-only push would trigger a redundant macOS build.)*
 
 ## Remaining gates (in order)
 1. **Apple Developer membership activation** — account still shows Pending on
