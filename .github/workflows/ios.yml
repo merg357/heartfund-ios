@@ -48,18 +48,12 @@ jobs:
       - name: Sync Capacitor iOS project
         run: npx cap sync ios
 
-      - name: Render app icon PNG from SVG source
-        run: |
-          # GitHub macOS images ship ImageMagick; the asset catalog needs a
-          # real PNG and the repo stores the icon as text (design/icon.svg).
-          # The generated icon set is a single universal 1024x1024 entry.
-          magick -background none -density 384 design/icon.svg -resize 1024x1024 \
-            "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
-          # Splash PNGs likewise live in the repo only as an SVG source.
-          SPLASH="ios/App/App/Assets.xcassets/Splash.imageset"
-          magick -background none -density 300 design/splash.svg -resize 2732x2732 "$SPLASH/splash-2732x2732.png"
-          cp "$SPLASH/splash-2732x2732.png" "$SPLASH/splash-2732x2732-1.png"
-          cp "$SPLASH/splash-2732x2732.png" "$SPLASH/splash-2732x2732-2.png"
+      - name: Render app icon + splash PNGs from SVG sources
+        # The asset catalog needs real PNGs; the repo stores artwork as text
+        # (design/icon.svg, design/splash.svg). Rendered with @resvg/resvg-js
+        # (a devDependency) — no system packages needed. (Run 46943987774
+        # failed here: current macos-latest images have no `magick` binary.)
+        run: node scripts/render-icons.mjs
 
       - name: Select Xcode
         run: |
